@@ -45,6 +45,7 @@ from drakkar import status as _status
 from drakkar import update_command as _update_command
 from drakkar import workflow_launcher as _workflow_launcher
 from drakkar.amr_inputs import write_amr_assemblies_manifest
+from drakkar.reads_inputs import write_read_samples_manifest
 from drakkar.cli_context import (
     CATALOGING_BINNER_ALIASES,
     CATALOGING_BINNER_ORDER,
@@ -601,6 +602,11 @@ def run_snakemake_amr(*args, **kwargs):
     return _workflow_launcher.run_snakemake_amr(*args, **kwargs)
 
 
+def run_snakemake_reads_annotating(*args, **kwargs):
+    _sync_workflow_dependencies()
+    return _workflow_launcher.run_snakemake_reads_annotating(*args, **kwargs)
+
+
 def run_snakemake_inspecting(*args, **kwargs):
     _sync_workflow_dependencies()
     return _workflow_launcher.run_snakemake_inspecting(*args, **kwargs)
@@ -650,6 +656,8 @@ def _sync_main_dependencies():
     _cli_main.run_snakemake_annotating = run_snakemake_annotating
     _cli_main.run_snakemake_amr = run_snakemake_amr
     _cli_main.write_amr_assemblies_manifest = write_amr_assemblies_manifest
+    _cli_main.run_snakemake_reads_annotating = run_snakemake_reads_annotating
+    _cli_main.write_read_samples_manifest = write_read_samples_manifest
     _cli_main.run_snakemake_inspecting = run_snakemake_inspecting
     _cli_main.run_snakemake_expressing = run_snakemake_expressing
     _cli_main.run_snakemake_database = run_snakemake_database

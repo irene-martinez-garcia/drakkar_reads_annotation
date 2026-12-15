@@ -444,6 +444,18 @@ if WORKFLOW == "amr":
 
     include: "rules/amr.smk"
 
+if WORKFLOW == "reads_annotating":
+
+    with open(f"{OUTPUT_DIR}/data/read_samples.json", "r") as f:
+        READ_SAMPLES = json.load(f)
+
+    rule all:
+        input:
+            expand(f"{OUTPUT_DIR}/reads_annotating/counts/{{sample}}_ko_counts.tsv", sample=sorted(READ_SAMPLES)),
+            expand(f"{OUTPUT_DIR}/reads_annotating/counts/{{sample}}_summary.tsv", sample=sorted(READ_SAMPLES))
+
+    include: "rules/annotating_reads.smk"
+
 if WORKFLOW == "inspecting":
 
     with open(f"{OUTPUT_DIR}/data/microdiversity_selection.json", "r") as f:

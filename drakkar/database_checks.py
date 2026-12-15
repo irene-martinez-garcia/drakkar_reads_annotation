@@ -292,6 +292,9 @@ def module_requirements(command, args, config=None):
     if command == "amr":
         for requirement in amr_requirements(config=config):
             add(requirement)
+    if command == "reads_annotating":
+        for requirement in annotating_requirements("kegg", config=config):
+            add(requirement)
     return requirements
 
 

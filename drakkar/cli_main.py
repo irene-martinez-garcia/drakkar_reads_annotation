@@ -40,6 +40,7 @@ from drakkar.database_registry import (
 )
 from drakkar.environments import run_environments_list, run_environments_prune
 from drakkar.amr_inputs import write_amr_assemblies_manifest
+from drakkar.reads_inputs import write_read_samples_manifest
 from drakkar.output import print, section
 from drakkar.output_paths import prepare_output_directory, validate_path
 from drakkar.quality import validate_and_write_quality_file
@@ -212,7 +213,7 @@ def main():
 
     overwrite_capable_commands = {
         "complete", "preprocessing", "cataloging", "profiling", "dereplicating",
-        "annotating", "amr", "inspecting", "expressing", "database",
+        "annotating", "amr", "reads_annotating", "inspecting", "expressing", "database",
     }
 
     if args.command == "transfer":
@@ -486,6 +487,35 @@ def main():
             genomad_preset=args.genomad_preset,
             genomad_splits=args.genomad_splits,
             locus_overlap=args.locus_overlap,
+            memory_multiplier=args.memory_multiplier,
+            time_multiplier=args.time_multiplier,
+            run_info=run_info,
+            snakemake_flags=snakemake_flags,
+            slurm_resources=slurm_resources,
+        )
+        return
+
+    ###
+    # Read-based KEGG annotation
+    ###
+
+    if args.command == "reads_annotating":
+        section("STARTING READS ANNOTATION PIPELINE")
+        selected_samples = (
+            [name.strip() for name in args.samples.split(",") if name.strip()]
+            if args.samples else None
+        )
+        write_read_samples_manifest(
+            output=args.output,
+            input_dir=args.input,
+            samples=selected_samples,
+        )
+        run_snakemake_reads_annotating(
+            "reads_annotating",
+            project_name,
+            args.output,
+            env_path,
+            args.profile,
             memory_multiplier=args.memory_multiplier,
             time_multiplier=args.time_multiplier,
             run_info=run_info,

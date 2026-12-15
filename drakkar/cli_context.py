@@ -29,6 +29,7 @@ WORKFLOW_RUN_COMMANDS = {
     "dereplicating",
     "annotating",
     "amr",
+    "reads_annotating",
     "inspecting",
     "expressing",
     "database",

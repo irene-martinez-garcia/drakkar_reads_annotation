@@ -334,6 +334,30 @@ def build_parser():
     add_benchmark_argument(subparser_amr)
     add_resource_multiplier_arguments(subparser_amr)
     add_snakemake_override_arguments(subparser_amr)
+
+    subparser_reads_annotating = subparsers.add_parser(
+        "reads_annotating",
+        help="Annotate KEGG orthologs directly from preprocessed reads (FragGeneScan + KOfam)",
+    )
+    subparser_reads_annotating.add_argument(
+        "-i", "--input", required=True,
+        help="Existing DRAKKAR output folder; reads are taken from its preprocessing/final folder",
+    )
+    subparser_reads_annotating.add_argument(
+        "--samples", required=False, default=None,
+        help="Comma-separated sample names to run (default: all samples in preprocessing/final)",
+    )
+    subparser_reads_annotating.add_argument(
+        "-o", "--output", required=False, default=os.getcwd(),
+        help="Output directory. Default is the directory from which drakkar is called.",
+    )
+    subparser_reads_annotating.add_argument("-e", "--env_path", type=str, help="Path to a shared conda environment directory (default: drakkar install path)")
+    subparser_reads_annotating.add_argument("-p", "--profile", required=False, default="slurm", help="Snakemake profile. Default is slurm")
+    subparser_reads_annotating.add_argument("--overwrite", action="store_true", help="Delete a locked output directory and rerun from scratch")
+    add_database_check_arguments(subparser_reads_annotating)
+    add_benchmark_argument(subparser_reads_annotating)
+    add_resource_multiplier_arguments(subparser_reads_annotating)
+    add_snakemake_override_arguments(subparser_reads_annotating)
     
     subparser_inspecting = subparsers.add_parser("inspecting", help="Combine bins and coverage or mapping inputs into inspection-ready summaries for follow-up exploration")
     subparser_inspecting.add_argument("-b", "--bins_dir", required=False, help="Directory in which bins (.fa or .fna) are stored")
@@ -506,7 +530,7 @@ def build_parser():
             "drakkar logging -o drakkar_output --summary",
         ],
         command_groups=[
-            ("Data Generation and Analysis", ["complete", "preprocessing", "cataloging", "profiling", "dereplicating", "annotating", "amr", "inspecting", "expressing"]),
+            ("Data Generation and Analysis", ["complete", "preprocessing", "cataloging", "profiling", "dereplicating", "annotating", "amr", "reads_annotating", "inspecting", "expressing"]),
             ("Operations and Management", ["database", "environments", "status", "reporting", "logging", "transfer", "config", "unlock", "update"]),
         ],
         sections=[
@@ -648,6 +672,26 @@ def build_parser():
         ],
     )
     
+    subparser_reads_annotating.description = (
+        "Predict protein fragments directly from the preprocessed reads of an existing DRAKKAR run "
+        "and count KEGG orthologs per read pair, using the same KOfam cutoffs as the MAG annotation."
+    )
+    _set_help_metadata(
+        subparser_reads_annotating,
+        category="Analysis workflow",
+        examples=[
+            "drakkar reads_annotating -i drakkar_output -o reads_kegg_output",
+            "drakkar reads_annotating -i drakkar_output --samples SA000004,SA000005 -o reads_kegg_output",
+        ],
+        sections=[
+            ("Input Reads", ["input", "samples"]),
+            ("Run Configuration", ["output", "env_path", "profile", "overwrite", "skip_benchmark", "skip_database_check", "allow_database_change", "allow_annotation_change", "rebuild_stale_annotations"]),
+            ("Resource Scaling", ["memory_multiplier", "time_multiplier"]),
+            ("Snakemake Overrides", ["snakemake_latency_wait", "snakemake_jobs", "snakemake_cores", "snakemake_executor", "snakemake_retries", "snakemake_rerun_incomplete", "snakemake_keep_going"]),
+            ("SLURM Overrides", ["slurm_partition", "slurm_account", "slurm_constraint", "slurm_nodes", "slurm_nodelist", "slurm_qos", "slurm_extra"]),
+        ],
+    )
+
     subparser_inspecting.description = "Combine bins and mapping coverage into inspection-ready summaries."
     _set_help_metadata(
         subparser_inspecting,

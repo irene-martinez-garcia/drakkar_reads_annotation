@@ -367,6 +367,48 @@ def run_snakemake_amr(
         snakemake_command, run_info=run_info, workflow_name=workflow
     )
 
+def run_snakemake_reads_annotating(
+    workflow,
+    project_name,
+    output_dir,
+    env_path,
+    profile,
+    memory_multiplier=1,
+    time_multiplier=1,
+    run_info=None,
+    snakemake_flags="",
+    slurm_resources="",
+):
+    """Run the read-based KEGG annotation workflow."""
+
+    output_dir = Path(output_dir).resolve()
+    quote = lambda value: shlex.quote(str(value))
+    config_arg = lambda key, value: quote(f"{key}={value}")
+    resource_overrides = resource_config(memory_multiplier, time_multiplier)
+    default_resources = default_resource_args(
+        memory_multiplier, time_multiplier, slurm_resources
+    )
+    snakemake_command = [
+        "/bin/bash", "-c",
+        f"module load {quote(config_vars['SNAKEMAKE_MODULE'])} && "
+        "snakemake "
+        f"-s {quote(PACKAGE_DIR / 'workflow' / 'Snakefile')} "
+        f"--directory {quote(output_dir)} "
+        f"--workflow-profile {quote(PACKAGE_DIR / 'profile' / profile)} "
+        f"--configfile {quote(CONFIG_PATH)} "
+        f"--config {config_arg('package_dir', PACKAGE_DIR)} {config_arg('project_name', project_name)} "
+        f"{config_arg('workflow', workflow)} {config_arg('output_dir', output_dir)} "
+        f"{config_arg('drakkar_version', __version__)} "
+        f"{resource_overrides}"
+        f"{default_resources}"
+        f"--conda-prefix {quote(env_path)} "
+        f"--use-conda "
+        f"{snakemake_flags}"
+    ]
+    run_subprocess_with_logging(
+        snakemake_command, run_info=run_info, workflow_name=workflow
+    )
+
 def run_snakemake_inspecting(workflow, project_name, output_dir, env_path, profile, memory_multiplier=1, time_multiplier=1, run_info=None, snakemake_flags="", slurm_resources=""):
     """ Run the inspecting workflow """
 
